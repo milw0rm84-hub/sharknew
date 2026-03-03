@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Command Center | Whale Shark Expedition</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Lora:ital,wght@0,400;1,400&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --ocean-blue: #023e8a;
+            --deep-navy: #03045e;
+            --sand: #f4f1de;
+            --accent-gold: #c5a059;
+            --smooth-ease: cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        
+        * { -webkit-tap-highlight-color: transparent; }
+
+        body { 
+            font-family: 'Montserrat', sans-serif; 
+            background-color: #fcfbf7; 
+            color: #1a1a1a; 
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        h1, h2, h3 { font-family: 'Cinzel', serif; letter-spacing: 0.1em; }
+        .body-font { font-family: 'Lora', serif; }
+        
+        .nav-scrolled {
+            background-color: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(12px);
+            padding-top: 0.75rem !important;
+            padding-bottom: 0.75rem !important;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        #mobile-menu {
+            transition: transform 0.8s var(--smooth-ease);
+            transform: translateX(100%);
+            backdrop-filter: blur(15px);
+            background: rgba(255, 255, 255, 0.98);
+        }
+        #mobile-menu.active { transform: translateX(0); }
+
+        #admin-panel {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: #fff;
+            z-index: 9999;
+            overflow-y: auto;
+        }
+        #admin-panel.active { display: block; }
+        
+        .admin-tab { 
+            cursor: pointer; 
+            padding: 1rem 0;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            border-bottom: 2px solid transparent; 
+            transition: all 0.4s var(--smooth-ease); 
+            opacity: 0.4; 
+        }
+        .admin-tab.active { border-bottom-color: var(--accent-gold); color: var(--accent-gold); opacity: 1; }
+
+        .admin-card {
+            background: #fff;
+            border: 1px solid #eee;
+            padding: 1.5rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        .admin-card:hover { border-color: var(--accent-gold); box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+
+        .btn-reserve {
+            background: var(--deep-navy);
+            color: white;
+            transition: all 0.5s var(--smooth-ease);
+            letter-spacing: 0.15em;
+        }
+
+        .package-card {
+            transition: transform 0.6s var(--smooth-ease), box-shadow 0.6s var(--smooth-ease);
+        }
+        .package-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+        }
+
+        #toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #1a1a1a;
+            color: #fff;
+            text-align: center;
+            padding: 16px;
+            position: fixed;
+            z-index: 10000;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%) translateY(20px);
+            font-size: 10px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            border-radius: 4px;
+            opacity: 0;
+            transition: all 0.5s var(--smooth-ease);
+        }
+        #toast.show { visibility: visible; opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        .swiper-slide { transition: opacity 0.8s, transform 0.8s; opacity: 0.2; }
+        .swiper-slide-active { opacity: 1; }
+
+        .wa-btn {
+            background-color: #25D366;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 16px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+        .wa-btn:hover { background-color: #128C7E; transform: scale(1.02); }
+    </style>
+</head>
+<body class="antialiased overflow-x-hidden">
+
+    <!-- Navigation -->
+    <nav id="main-nav" class="fixed top-0 w-full z-[100] bg-white/0 py-8 transition-all duration-700">
+        <div class="max-w-7xl mx-auto px-6 flex justify-between items-center text-white transition-colors duration-500" id="nav-container">
+            <a href="#" class="font-bold tracking-widest text-lg uppercase">WHALESHARK<span class="text-accent-gold font-light">TOUR</span></a>
+            
+            <div class="hidden md:flex space-x-12 text-[10px] uppercase tracking-widest font-bold items-center">
+                <a href="#" class="hover:text-accent-gold transition-colors">Home</a>
+                <a href="#itinerary" class="hover:text-accent-gold transition-colors">Itinerary</a>
+                <a href="#packages" class="hover:text-accent-gold transition-colors">Packages</a>
+                <a href="#gallery" class="hover:text-accent-gold transition-colors">Gallery</a>
+                <a href="#booking" class="bg-black text-white px-8 py-3 hover:bg-accent-gold transition-all duration-500 shadow-lg">Reservations</a>
+            </div>
+
+            <button id="menu-toggle" class="md:hidden flex flex-col space-y-1.5 p-2 z-[110]">
+                <span class="w-6 h-0.5 bg-current transition-all"></span>
+                <span class="w-6 h-0.5 bg-current transition-all"></span>
+                <span class="w-6 h-0.5 bg-current transition-all"></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="fixed inset-0 z-[105] flex flex-col items-center justify-center space-y-10 md:hidden">
+        <a href="#" class="text-xl uppercase tracking-widest">Home</a>
+        <a href="#itinerary" class="text-xl uppercase tracking-widest">Itinerary</a>
+        <a href="#packages" class="text-xl uppercase tracking-widest">Packages</a>
+        <a href="#booking" class="text-xl uppercase tracking-widest font-bold text-accent-gold">Reservations</a>
+    </div>
+
+    <!-- Hero -->
+    <section id="hero" class="relative h-[100svh] flex items-center justify-center overflow-hidden">
+        <div class="absolute inset-0">
+            <img id="hero-img-display" src="https://images.unsplash.com/photo-1559128010-7c1ad6e1b6a5?auto=format&fit=crop&q=80&w=2000" class="w-full h-full object-cover brightness-[0.45]" alt="Hero">
+        </div>
+        <div class="relative z-10 text-center text-white px-6">
+            <span id="hero-tagline" data-cms="heroTagline" class="block uppercase tracking-[0.5em] text-[10px] md:text-xs text-accent-gold mb-4 opacity-0">Exclusive August 2026 Departure</span>
+            <h1 id="hero-title" data-cms="heroTitle" class="text-4xl md:text-8xl leading-tight mb-8 opacity-0">Saleh Bay <br> Encounter</h1>
+            <p id="hero-desc" data-cms="heroDesc" class="text-sm md:text-xl body-font italic max-w-2xl mx-auto mb-12 text-white/90 opacity-0">Experience the world's most intimate whale shark encounter, right in the heart of Sumbawa.</p>
+            <div id="hero-btns" class="flex flex-col md:flex-row justify-center gap-6 opacity-0">
+                <a href="#packages" class="btn-reserve px-12 py-5 text-[10px] font-bold uppercase">View Packages</a>
+                <a href="#booking" class="bg-white/10 backdrop-blur-xl border border-white/20 px-12 py-5 text-[10px] font-bold uppercase hover:bg-white hover:text-black transition-all">Join Now</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Packages Section -->
+    <section id="packages" class="py-32 bg-white">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-24">
+                <h2 class="text-4xl md:text-6xl mb-4">Expedition Choices</h2>
+                <p class="text-accent-gold tracking-[0.4em] uppercase text-[10px] font-bold">An Investment For A Lifetime Experience</p>
+            </div>
+            <div id="public-packages-grid" class="grid md:grid-cols-3 gap-10">
+                <!-- Package Data -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Itinerary Section -->
+    <section id="itinerary" class="py-32 bg-[#fdfdfb]">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-32">
+                <h2 class="text-4xl md:text-8xl mb-6">The Journey</h2>
+                <p class="text-accent-gold tracking-[0.6em] uppercase text-[10px] font-bold">Expedition Timeline</p>
+            </div>
+            <div id="public-itinerary-list" class="space-y-48">
+                <!-- Itinerary -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Section -->
+    <section id="gallery" class="py-32 bg-white overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6 mb-20 flex flex-col md:flex-row justify-between items-center">
+            <div class="text-center md:text-left">
+                <h2 class="text-4xl md:text-6xl mb-4">Visual Diary</h2>
+                <p class="text-accent-gold tracking-[0.4em] uppercase text-[10px] font-bold">Unfiltered Saleh Bay Moments</p>
+            </div>
+            <div class="hidden md:flex space-x-12 font-bold text-[10px] tracking-widest">
+                <button class="swiper-prev hover:text-accent-gold transition-all">← PREVIOUS</button>
+                <button class="swiper-next hover:text-accent-gold transition-all">NEXT →</button>
+            </div>
+        </div>
+        <div class="swiper mainGallerySwiper">
+            <div class="swiper-wrapper" id="public-gallery-grid">
+                <!-- Gallery Photos -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Admin Panel -->
+    <section id="admin-panel">
+        <div class="max-w-6xl mx-auto p-8 md:p-20">
+            <div class="flex justify-between items-center mb-16">
+                <div>
+                    <h2 class="text-4xl md:text-5xl mb-2">Command Center</h2>
+                    <p class="text-[10px] uppercase tracking-widest text-gray-400">Website Management System</p>
+                </div>
+                <button id="close-admin" class="p-4 border text-[9px] font-bold uppercase tracking-widest hover:bg-gray-50">Exit Console</button>
+            </div>
+
+            <div class="flex space-x-10 mb-12 border-b overflow-x-auto">
+                <div data-tab="dashboard" class="admin-tab active">Overview</div>
+                <div data-tab="content" class="admin-tab whitespace-nowrap">Hero</div>
+                <div data-tab="packages" class="admin-tab whitespace-nowrap">Travel Packages</div>
+                <div data-tab="bank" class="admin-tab whitespace-nowrap">Bank & WA Data</div>
+                <div data-tab="gallery" class="admin-tab whitespace-nowrap">Gallery</div>
+                <div data-tab="journey" class="admin-tab whitespace-nowrap">Itinerary</div>
+                <div data-tab="leads" class="admin-tab whitespace-nowrap">Leads</div>
+            </div>
+
+            <div id="tab-dashboard" class="admin-content grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="admin-card text-center">
+                    <p class="text-[10px] font-bold uppercase text-gray-400 mb-2">Leads</p>
+                    <p id="stat-leads" class="text-5xl font-light">0</p>
+                </div>
+                <div class="admin-card text-center">
+                    <p class="text-[10px] font-bold uppercase text-gray-400 mb-2">Active Packages</p>
+                    <p id="stat-packages" class="text-5xl font-light">0</p>
+                </div>
+                <div class="admin-card text-center">
+                    <p class="text-[10px] font-bold uppercase text-gray-400 mb-2">Gallery Items</p>
+                    <p id="stat-gallery" class="text-5xl font-light">0</p>
+                </div>
+                <div class="admin-card text-center">
+                    <p class="text-[10px] font-bold uppercase text-gray-400 mb-2">Itinerary Days</p>
+                    <p id="stat-journey" class="text-5xl font-light">0</p>
+                </div>
+            </div>
+
+            <!-- Bank Admin Tab -->
+            <div id="tab-bank" class="admin-content hidden">
+                <form id="admin-bank-form" class="space-y-8 max-w-3xl">
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div>
+                            <label class="text-[9px] font-bold uppercase mb-2 block">Bank Name</label>
+                            <input type="text" name="bankName" placeholder="Ex: BCA / Mandiri" class="w-full p-4 border text-xs">
+                        </div>
+                        <div>
+                            <label class="text-[9px] font-bold uppercase mb-2 block">Account Number</label>
+                            <input type="text" name="bankAccount" placeholder="1234567890" class="w-full p-4 border text-xs">
+                        </div>
+                        <div>
+                            <label class="text-[9px] font-bold uppercase mb-2 block">Account Holder Name</label>
+                            <input type="text" name="bankHolder" placeholder="PT. Sumbawa Tour" class="w-full p-4 border text-xs">
+                        </div>
+                        <div>
+                            <label class="text-[9px] font-bold uppercase mb-2 block">Admin WhatsApp (For Verification)</label>
+                            <input type="text" name="adminWA" placeholder="628123456789" class="w-full p-4 border text-xs">
+                        </div>
+                    </div>
+                    <button type="submit" class="bg-black text-white px-10 py-4 text-[10px] font-bold uppercase">Update Payment Data</button>
+                </form>
+            </div>
+
+            <!-- Content Tab -->
+            <div id="tab-content" class="admin-content hidden">
+                <form id="admin-cms-form" class="space-y-8 max-w-3xl">
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div>
+                            <label class="text-[9px] font-bold uppercase mb-2 block">Hero Image URL</label>
+                            <input type="url" name="heroImage" class="w-full p-4 border text-xs">
+                        </div>
+                        <div>
+                            <label class="text-[9px] font-bold uppercase mb-2 block">Tagline</label>
+                            <input type="text" name="heroTagline" class="w-full p-4 border text-xs">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="text-[9px] font-bold uppercase mb-2 block">Title</label>
+                            <input type="text" name="heroTitle" class="w-full p-4 border text-xs">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="text-[9px] font-bold uppercase mb-2 block">Description</label>
+                            <textarea name="heroDesc" class="w-full p-4 border text-xs h-32"></textarea>
+                        </div>
+                    </div>
+                    <button type="submit" class="bg-black text-white px-10 py-4 text-[10px] font-bold uppercase">Save Changes</button>
+                </form>
+            </div>
+
+            <!-- Packages Admin Tab -->
+            <div id="tab-packages" class="admin-content hidden">
+                <form id="admin-package-form" class="bg-gray-50 p-8 border mb-12 space-y-6">
+                    <h4 class="text-[10px] font-bold uppercase">Add New Package</h4>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <input type="text" id="p-title" placeholder="Package Name" class="p-4 border text-xs" required>
+                        <input type="text" id="p-price" placeholder="Price" class="p-4 border text-xs" required>
+                        <input type="url" id="p-image" placeholder="Package Image URL" class="md:col-span-2 p-4 border text-xs">
+                        <textarea id="p-features" placeholder="Features (Separate with comma)" class="md:col-span-2 p-4 border text-xs h-24"></textarea>
+                    </div>
+                    <button type="submit" class="bg-black text-white px-10 py-4 text-[10px] font-bold uppercase">Add Package</button>
+                </form>
+                <div id="admin-packages-list" class="grid md:grid-cols-2 gap-6"></div>
+            </div>
+
+            <!-- Gallery Admin Tab -->
+            <div id="tab-gallery" class="admin-content hidden">
+                <form id="admin-gallery-form" class="flex gap-4 mb-10">
+                    <input type="url" id="gal-input" required placeholder="New Image URL" class="flex-grow p-4 border text-xs">
+                    <button type="submit" class="bg-black text-white px-8 py-4 text-[10px] font-bold uppercase">Add Photo</button>
+                </form>
+                <div id="admin-gallery-preview" class="grid grid-cols-2 md:grid-cols-5 gap-4"></div>
+            </div>
+
+            <!-- Journey Admin Tab -->
+            <div id="tab-journey" class="admin-content hidden">
+                <form id="admin-journey-form" class="bg-gray-50 p-8 border mb-12 space-y-6">
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <input type="text" id="j-day" placeholder="Day (ex: DAY 01)" class="p-4 border text-xs">
+                        <input type="text" id="j-title" placeholder="Title" class="p-4 border text-xs">
+                        <input type="url" id="j-url" placeholder="Image URL" class="md:col-span-2 p-4 border text-xs">
+                        <textarea id="j-desc" placeholder="Details" class="md:col-span-2 p-4 border text-xs h-32"></textarea>
+                    </div>
+                    <button type="submit" class="bg-black text-white px-10 py-4 text-[10px] font-bold uppercase">Add Itinerary Item</button>
+                </form>
+                <div id="admin-journey-list" class="space-y-4"></div>
+            </div>
+
+            <!-- Leads Admin Tab -->
+            <div id="tab-leads" class="admin-content hidden">
+                <div class="border bg-white rounded overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="bg-gray-50 border-b text-[9px] font-bold uppercase">
+                            <tr><th class="p-6">Name</th><th class="p-6">Contact</th><th class="p-6">Package</th><th class="p-6 text-right">Action</th></tr>
+                        </thead>
+                        <tbody id="admin-leads-list" class="divide-y text-xs"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Booking -->
+    <section id="booking" class="py-32 bg-[#fcfbf7]">
+        <div class="max-w-xl mx-auto px-6">
+            <div class="bg-[#03045e] p-12 text-white text-center">
+                <h3 class="text-3xl mb-8 italic tracking-widest uppercase font-light">Reservations</h3>
+                <form id="public-booking-form" class="space-y-8 text-left">
+                    <input type="text" name="name" required placeholder="FULL NAME" class="w-full bg-transparent border-b border-white/20 pb-4 text-[10px] focus:outline-none focus:border-accent-gold">
+                    <input type="email" name="email" required placeholder="EMAIL / WHATSAPP" class="w-full bg-transparent border-b border-white/20 pb-4 text-[10px] focus:outline-none focus:border-accent-gold">
+                    <select name="tripType" id="booking-package-select" class="w-full bg-transparent border-b border-white/20 pb-4 text-[10px] focus:outline-none uppercase">
+                        <option class="text-black" value="General Inquiry">CHOOSE PACKAGE</option>
+                    </select>
+                    <button type="submit" class="w-full bg-accent-gold text-white py-6 text-[11px] font-bold uppercase hover:bg-white hover:text-black transition-all">Send Inquiry</button>
+                </form>
+                <div id="booking-success" class="hidden py-10">
+                    <div class="flex justify-center mb-6">
+                        <svg class="w-16 h-16 text-accent-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <p class="text-accent-gold text-2xl italic mb-6">Inquiry Sent</p>
+                    <div id="bank-info-display" class="bg-white/5 p-6 rounded text-[10px] text-left space-y-3 mb-8 border border-white/10">
+                        <p class="text-white/40 uppercase tracking-widest font-bold">Deposit Payment Instructions</p>
+                        <div class="flex justify-between border-b border-white/5 pb-2"><span>Bank</span><span id="display-bank-name" class="font-bold">-</span></div>
+                        <div class="flex justify-between border-b border-white/5 pb-2"><span>Account</span><span id="display-bank-acc" class="font-bold">-</span></div>
+                        <div class="flex justify-between"><span>Holder</span><span id="display-bank-holder" class="font-bold">-</span></div>
+                    </div>
+                    <p class="text-xs opacity-60 mb-8 italic">Please send your transfer proof to our admin WhatsApp for order validation.</p>
+                    
+                    <a id="wa-confirm-btn" href="#" target="_blank" class="wa-btn">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 448 512"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.7 17.8 69.7 27.2 106.2 27.2 122.4 0 222-99.6 222-222 0-59.3-23-115.1-65-157.1zM223.9 445.9c-33.1 0-65.7-8.9-94.1-25.7l-6.7-4-69.8 18.3L71.6 366l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.5-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-82.7 184.6-184.5 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-5.5-2.8-23.2-8.5-44.2-27.1-16.4-14.6-27.4-32.7-30.6-38.2-3.2-5.6-.3-8.6 2.5-11.3 2.5-2.5 5.5-6.5 8.3-9.7 2.8-3.3 3.7-5.6 5.5-9.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 13.2 5.8 23.5 9.2 31.5 11.8 13.3 4.2 25.4 3.6 35 2.2 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>
+                        Confirm Payment
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-[#03045e] text-white py-24 text-center border-t border-white/5">
+        <div class="font-bold tracking-[0.4em] text-xl mb-6 uppercase">WHALESHARK<span id="admin-trigger" class="cursor-pointer">TOUR</span></div>
+        <p class="text-[8px] text-white/10 uppercase tracking-widest mb-10">&copy; 2026 WHALESHARKTOUR.COM — SALEH BAY EXPEDITION</p>
+    </footer>
+
+    <div id="toast">SYSTEM UPDATED</div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, setDoc, onSnapshot, doc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'sumbawa-aug-2026';
+        
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let currentAdminWA = "628123456789";
+
+        function showToast(m) {
+            const t = document.getElementById('toast');
+            t.innerText = m; t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        let swiper;
+        function refreshSwipers() {
+            if(swiper) swiper.destroy();
+            swiper = new Swiper('.mainGallerySwiper', {
+                slidesPerView: 1.2, spaceBetween: 20, loop: true, centeredSlides: true,
+                navigation: { nextEl: '.swiper-next', prevEl: '.swiper-prev' },
+                breakpoints: { 768: { slidesPerView: 2.5, spaceBetween: 40 } }
+            });
+        }
+
+        function syncData(user) {
+            if (!user) return;
+
+            // Site Config Listener
+            onSnapshot(doc(db, 'artifacts', appId, 'public', 'data', 'config', 'website'), (snap) => {
+                if (snap.exists()) {
+                    const d = snap.data();
+                    if(d.heroImage) document.getElementById('hero-img-display').src = d.heroImage;
+                    if(d.heroTagline) document.querySelector('[data-cms="heroTagline"]').innerText = d.heroTagline;
+                    if(d.heroTitle) document.querySelector('[data-cms="heroTitle"]').innerText = d.heroTitle;
+                    if(d.heroDesc) document.querySelector('[data-cms="heroDesc"]').innerText = d.heroDesc;
+                    
+                    document.getElementById('display-bank-name').innerText = d.bankName || '-';
+                    document.getElementById('display-bank-acc').innerText = d.bankAccount || '-';
+                    document.getElementById('display-bank-holder').innerText = d.bankHolder || '-';
+                    currentAdminWA = d.adminWA || "628123456789";
+
+                    const bankForm = document.getElementById('admin-bank-form');
+                    bankForm.bankName.value = d.bankName || '';
+                    bankForm.bankAccount.value = d.bankAccount || '';
+                    bankForm.bankHolder.value = d.bankHolder || '';
+                    bankForm.adminWA.value = d.adminWA || '';
+                }
+            }, (err) => console.error("Config Error:", err));
+
+            // Packages Listener
+            onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'packages'), (snap) => {
+                document.getElementById('stat-packages').innerText = snap.size;
+                const adminList = document.getElementById('admin-packages-list');
+                const publicGrid = document.getElementById('public-packages-grid');
+                const select = document.getElementById('booking-package-select');
+                const docs = snap.docs.map(d => ({id: d.id, ...d.data()}));
+                
+                adminList.innerHTML = docs.map(d => `
+                    <div class="admin-card">
+                        <div class="flex justify-between items-start mb-4">
+                            <div><h5 class="font-bold text-xs uppercase">${d.title}</h5><p class="text-accent-gold text-[10px]">${d.price}</p></div>
+                            <button onclick="deleteEntry('packages', '${d.id}')" class="text-red-500 text-[9px] font-bold uppercase">Delete</button>
+                        </div>
+                    </div>
+                `).join('');
+
+                publicGrid.innerHTML = docs.map(d => `
+                    <div class="package-card bg-[#fdfdfb] border p-10 flex flex-col h-full">
+                        <div class="mb-10 h-48 overflow-hidden"><img src="${d.image}" class="w-full h-full object-cover"></div>
+                        <h4 class="text-2xl mb-2 italic">${d.title}</h4>
+                        <p class="text-accent-gold font-bold text-xs mb-8 tracking-widest">${d.price}</p>
+                        <ul class="space-y-4 mb-12 flex-grow">${(d.features || '').split(',').map(f => `<li class="text-[10px] uppercase tracking-wider text-gray-500">• ${f.trim()}</li>`).join('')}</ul>
+                        <a href="#booking" class="text-center border border-black py-4 text-[9px] font-bold uppercase hover:bg-black hover:text-white transition-all">Select Package</a>
+                    </div>
+                `).join('');
+
+                select.innerHTML = '<option class="text-black" value="General">CHOOSE PACKAGE</option>' + 
+                    docs.map(d => `<option class="text-black" value="${d.title}">${d.title.toUpperCase()}</option>`).join('');
+            }, (err) => console.error("Packages Error:", err));
+
+            // Leads Listener
+            onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'leads'), (snap) => {
+                document.getElementById('stat-leads').innerText = snap.size;
+                const list = document.getElementById('admin-leads-list');
+                list.innerHTML = snap.docs.map(d => {
+                    const l = d.data();
+                    return `<tr>
+                        <td class="p-6"><strong>${l.name}</strong></td>
+                        <td class="p-6">${l.email}</td>
+                        <td class="p-6 uppercase opacity-60">${l.tripType}</td>
+                        <td class="p-6 text-right"><button onclick="deleteEntry('leads', '${d.id}')" class="text-red-400 uppercase font-bold text-[9px]">Delete</button></td>
+                    </tr>`;
+                }).join('');
+            }, (err) => console.error("Leads Error:", err));
+
+            // Gallery Listener
+            onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'gallery'), (snap) => {
+                document.getElementById('stat-gallery').innerText = snap.size;
+                const adminGrid = document.getElementById('admin-gallery-preview');
+                const publicSwiper = document.getElementById('public-gallery-grid');
+                const docs = snap.docs.map(d => ({id: d.id, ...d.data()}));
+                adminGrid.innerHTML = docs.map(d => `
+                    <div class="relative group aspect-square overflow-hidden bg-gray-100 rounded">
+                        <img src="${d.url}" class="w-full h-full object-cover">
+                        <button onclick="deleteEntry('gallery', '${d.id}')" class="absolute inset-0 bg-red-600/90 text-white opacity-0 group-hover:opacity-100 flex items-center justify-center text-[8px] font-bold uppercase transition-opacity">Delete</button>
+                    </div>
+                `).join('');
+                publicSwiper.innerHTML = docs.map(d => `<div class="swiper-slide h-[500px]"><img src="${d.url}" class="w-full h-full object-cover"></div>`).join('');
+                refreshSwipers();
+            }, (err) => console.error("Gallery Error:", err));
+
+            // Journey Listener
+            onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'journey'), (snap) => {
+                document.getElementById('stat-journey').innerText = snap.size;
+                const adminList = document.getElementById('admin-journey-list');
+                const publicList = document.getElementById('public-itinerary-list');
+                const docs = snap.docs.map(d => ({id: d.id, ...d.data()})).sort((a,b) => (a.day||'').localeCompare(b.day||''));
+                adminList.innerHTML = docs.map(d => `<div class="admin-card flex justify-between"><div><span class="text-accent-gold text-[9px] font-bold">${d.day}</span><p class="text-xs font-bold">${d.title}</p></div><button onclick="deleteEntry('journey', '${d.id}')" class="text-red-500 uppercase text-[9px]">Delete</button></div>`).join('');
+                publicList.innerHTML = docs.map((d, i) => `
+                    <div class="grid md:grid-cols-2 gap-20 items-center">
+                        <div class="${i % 2 !== 0 ? 'md:order-2' : ''}">
+                            <span class="text-[10px] font-bold text-accent-gold uppercase tracking-[0.4em] mb-4 block">${d.day}</span>
+                            <h3 class="text-3xl md:text-5xl mb-8 italic">${d.title}</h3>
+                            <p class="body-font text-gray-500 leading-relaxed">${d.desc}</p>
+                        </div>
+                        <div class="h-[400px] md:h-[600px]"><img src="${d.url}" class="w-full h-full object-cover shadow-2xl"></div>
+                    </div>
+                `).join('');
+            }, (err) => console.error("Journey Error:", err));
+        }
+
+        window.deleteEntry = async (col, id) => {
+            if(!auth.currentUser) return;
+            if(confirm("Delete this item permanently?")) {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', col, id));
+                showToast("Deleted");
+            }
+        };
+
+        document.getElementById('admin-bank-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const data = Object.fromEntries(new FormData(e.target));
+            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'config', 'website'), data, {merge: true});
+            showToast("Payment Data Updated");
+        };
+
+        document.getElementById('admin-package-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const data = {
+                title: document.getElementById('p-title').value,
+                price: document.getElementById('p-price').value,
+                image: document.getElementById('p-image').value,
+                features: document.getElementById('p-features').value,
+                createdAt: serverTimestamp()
+            };
+            await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'packages'), data);
+            e.target.reset();
+            showToast("Package Added");
+        };
+
+        document.getElementById('admin-cms-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const data = Object.fromEntries(new FormData(e.target));
+            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'config', 'website'), data, {merge: true});
+            showToast("Configuration Saved");
+        };
+
+        document.getElementById('admin-gallery-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const url = document.getElementById('gal-input').value;
+            await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'gallery'), {url});
+            e.target.reset();
+            showToast("Photo Added");
+        };
+
+        document.getElementById('admin-journey-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const data = {
+                day: document.getElementById('j-day').value, title: document.getElementById('j-title').value,
+                url: document.getElementById('j-url').value, desc: document.getElementById('j-desc').value
+            };
+            await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'journey'), data);
+            e.target.reset();
+            showToast("Itinerary Item Added");
+        };
+
+        document.getElementById('public-booking-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const data = Object.fromEntries(new FormData(e.target));
+            await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'leads'), { ...data, timestamp: serverTimestamp() });
+            
+            const text = encodeURIComponent(`Hello Admin! I've just submitted a reservation.\n\nName: ${data.name}\nPackage: ${data.tripType}\n\nI'd like to send the deposit transfer proof. Attached below.`);
+            document.getElementById('wa-confirm-btn').href = `https://wa.me/${currentAdminWA}?text=${text}`;
+            
+            e.target.style.display = 'none';
+            document.getElementById('booking-success').classList.remove('hidden');
+        };
+
+        document.getElementById('admin-trigger').onclick = (e) => { if (e.detail === 3) document.getElementById('admin-panel').classList.add('active'); };
+        document.getElementById('close-admin').onclick = () => document.getElementById('admin-panel').classList.remove('active');
+        document.getElementById('menu-toggle').onclick = () => {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('active');
+            document.getElementById('nav-container').classList.toggle('text-black', menu.classList.contains('active'));
+        };
+
+        document.querySelectorAll('[data-tab]').forEach(tab => {
+            tab.onclick = () => {
+                document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.admin-content').forEach(c => c.classList.add('hidden'));
+                tab.classList.add('active');
+                document.getElementById(`tab-${tab.dataset.tab}`).classList.remove('hidden');
+            };
+        });
+
+        window.onload = async () => {
+            const initAuth = async () => {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            };
+            onAuthStateChanged(auth, (user) => { if (user) syncData(user); else initAuth(); });
+            await initAuth();
+            
+            gsap.to("#hero-tagline, #hero-title, #hero-desc, #hero-btns", { opacity: 1, duration: 1, stagger: 0.2, delay: 0.5 });
+            
+            ScrollTrigger.create({
+                start: "top -50",
+                onToggle: self => {
+                    const nav = document.getElementById('main-nav');
+                    const container = document.getElementById('nav-container');
+                    nav.classList.toggle('nav-scrolled', self.isActive);
+                    container.classList.toggle('text-black', self.isActive);
+                }
+            });
+        };
+    </script>
+</body>
+</html>
